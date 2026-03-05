@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Reunião Vida e Ministério</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+text-align:center;
+padding:20px;
+}
+
+.container{
+max-width:520px;
+margin:auto;
+background:white;
+padding:25px;
+border-radius:18px;
+box-shadow:0 0 15px rgba(0,0,0,0.12);
+}
+
+h2{
+margin-bottom:20px;
+}
+
+input{
+width:95%;
+padding:14px;
+margin:8px 0;
+font-size:16px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+button{
+width:95%;
+padding:16px;
+margin:8px 0;
+font-size:18px;
+border:none;
+border-radius:10px;
+background:#2c7be5;
+color:white;
+cursor:pointer;
+font-weight:bold;
+}
+
+button:hover{
+opacity:0.9;
+}
+
+#timer{
+font-size:120px;
+font-weight:bold;
+margin:25px 0;
+}
+
+#resumo{
+margin-top:30px;
+background:#fafafa;
+padding:18px;
+border-radius:12px;
+white-space:pre-line;
+text-align:left;
+min-height:140px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Reunião Vida e Ministério</h2>
+
+<label>Data</label>
+<input type="date" id="data">
+
+<label>Parte</label>
+<input id="parte" placeholder="Digite o nome da parte">
+
+<label>Irmão</label>
+<input id="irmao" placeholder="Nome do irmão">
+
+<div id="timer">00:00</div>
+
+<button style="background:#3498db" onclick="iniciar()">Iniciar Cronômetro</button>
+
+<button onclick="pausar()">Pausar</button>
+
+<button style="background:#27ae60" onclick="finalizar()">Finalizar Parte</button>
+
+<button onclick="copiarResumo()">📋 Copiar Resumo WhatsApp</button>
+
+<div id="resumo"></div>
+
+</div>
+
+<script>
+
+let tempo=0;
+let intervalo=null;
+let resultados=[];
+
+function atualizarTimer(){
+
+let m=Math.floor(tempo/60);
+let s=tempo%60;
+
+document.getElementById("timer").innerText=
+String(m).padStart(2,'0')+":"+
+String(s).padStart(2,'0');
+
+}
+
+function iniciar(){
+
+if(intervalo) return;
+
+intervalo=setInterval(()=>{
+tempo++;
+atualizarTimer();
+},1000);
+
+}
+
+function pausar(){
+clearInterval(intervalo);
+intervalo=null;
+}
+
+function finalizar(){
+
+pausar();
+
+let parte=document.getElementById("parte").value.trim();
+let irmao=document.getElementById("irmao").value.trim();
+
+let m=Math.floor(tempo/60);
+let s=tempo%60;
+
+let tempoTexto=
+String(m).padStart(2,'0')+":"+
+String(s).padStart(2,'0');
+
+if(parte){
+resultados.push({
+parte,
+irmao,
+tempo:tempoTexto
+});
+}
+
+tempo=0;
+atualizarTimer();
+
+document.getElementById("parte").value="";
+document.getElementById("irmao").value="";
+
+gerarResumo();
+
+}
+
+function gerarResumo(){
+
+let data=document.getElementById("data").value;
+
+let texto="Reunião Vida e Ministério\n";
+
+if(data){
+texto+="Data: "+data+"\n\n";
+}
+
+resultados.forEach(r=>{
+texto+=r.parte+" — "+r.irmao+" — "+r.tempo+"\n";
+});
+
+document.getElementById("resumo").innerText=texto;
+
+}
+
+function copiarResumo(){
+
+let texto=document.getElementById("resumo").innerText;
+
+navigator.clipboard.writeText(texto);
+
+alert("Resumo copiado!");
+
+}
+
+</script>
+
+</body>
+</html>
